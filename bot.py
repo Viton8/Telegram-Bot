@@ -9,6 +9,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 
 from config import load_settings
 from handlers import lessons, menu, navigation, start
+from handlers.activity import ActivityMiddleware, router as activity_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -25,8 +26,11 @@ async def main() -> None:
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )
     dp = Dispatcher(storage=MemoryStorage())
+    dp.message.middleware(ActivityMiddleware())
+    dp.callback_query.middleware(ActivityMiddleware())
 
     dp.include_router(start.router)
+    dp.include_router(activity_router)
     dp.include_router(menu.router)
     dp.include_router(lessons.router)
     dp.include_router(navigation.router)

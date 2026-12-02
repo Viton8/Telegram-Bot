@@ -24,6 +24,7 @@ def load_settings() -> Settings:
 
 # Задержки переходов (секунды)
 TIMER_SHORT = 3
+IDLE_TIMEOUT = 180
 TIMER_MEDIUM = 4
 TIMER_LONG = 5
 

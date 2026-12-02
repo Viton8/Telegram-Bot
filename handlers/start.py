@@ -7,6 +7,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 
 from config import TIMER_SHORT
 from content.greetings import GREETING_REACTIONS, pick_greeting
+from handlers.access import allow, is_allowed
 from handlers.ui import reply_text
 from keyboards.main_menu import greeting_keyboard, main_menu_keyboard
 from states.user_states import IntroStates
@@ -16,7 +17,27 @@ router = Router(name="start")
 
 @router.message(CommandStart())
 async def cmd_start(message: Message, state: FSMContext) -> None:
-    await state.clear()
+    if message.from_user and is_allowed(message.from_user.id):
+        await state.clear()
+        await state.set_state(IntroStates.awaiting_greeting_choice)
+        await message.answer(pick_greeting(), reply_markup=greeting_keyboard())
+        return
+    await state.set_state(IntroStates.awaiting_age)
+    await message.answer("Сколько вам лет? Напишите число.")
+
+
+@router.message(IntroStates.awaiting_age)
+async def on_age(message: Message, state: FSMContext) -> None:
+    text = (message.text or "").strip()
+    if not text.isdigit():
+        await message.answer("Напишите возраст числом, например 18.")
+        return
+    if int(text) < 18:
+        await state.clear()
+        await message.answer("Лекция доступна с 18 лет.")
+        return
+    if message.from_user:
+        allow(message.from_user.id)
     await state.set_state(IntroStates.awaiting_greeting_choice)
     await message.answer(pick_greeting(), reply_markup=greeting_keyboard())
 
