@@ -86,7 +86,8 @@ LESSONS: dict[str, LessonMeta] = {
                     "<b>Практика: Python и SQLite</b>\n<pre>"
                     "import sqlite3\n"
                     "with sqlite3.connect('shop.db') as conn:\n"
-                    "    conn.execute('SELECT id, name, price FROM products')"
+                    "    conn.execute(\n"
+                    "        'SELECT name, price FROM products')"
                     "</pre>"
                     "<code>with</code> сам закроет соединение, даже если запрос завершится ошибкой."
                 ),

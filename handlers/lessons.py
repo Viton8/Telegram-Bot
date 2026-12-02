@@ -7,7 +7,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from config import TIMER_MEDIUM
 from content.lessons import LESSON_ORDER, LESSONS
 from handlers.progress import mark_studied
-from handlers.ui import reply_photo, reply_text
+from handlers.ui import card_path, reply_photo, reply_text
 from keyboards.main_menu import lesson_step_keyboard
 from states.user_states import LessonStates
 
@@ -63,7 +63,7 @@ async def lesson_callback(callback: CallbackQuery, state: FSMContext) -> None:
     step_index = max(0, min(step_index, len(steps) - 1))
     step = steps[step_index]
 
-    if step.get("use_timer") and step.get("kind") == "text":
+    if step.get("use_timer"):
         await reply_text(
             callback,
             f"⏳ {meta['menu_emoji']} Переход к следующему блоку через несколько секунд…",
@@ -94,16 +94,19 @@ async def send_lesson_step(
         doc_label=meta["doc_label"] if is_last else None,
     )
 
-    if step["kind"] == "photo":
+    card = card_path(lesson_id, step_index)
+    if card.is_file():
+        caption = header.strip()
+        if is_last:
+            caption += (
+                f"\n\n🔗 Дополнительно: <a href=\"{meta['doc_url']}\">{meta['doc_label']}</a>"
+            )
+        await reply_photo(callback, str(card), caption, reply_markup=keyboard)
+    elif step["kind"] == "photo":
         caption = header + (step.get("caption") or "")
         if is_last:
             caption += f"\n\n🔗 Дополнительно: <a href=\"{meta['doc_url']}\">{meta['doc_label']}</a>"
-        await reply_photo(
-            callback,
-            step["photo_url"],
-            caption,
-            reply_markup=keyboard,
-        )
+        await reply_photo(callback, step["photo_url"], caption, reply_markup=keyboard)
     else:
         text = header + step["text"]
         if is_last:
