@@ -10,6 +10,11 @@ load_dotenv()
 class Settings:
     bot_token: str
     google_form_url: str | None
+    google_script_url: str
+    google_script_token: str
+
+    def script_ready(self) -> bool:
+        return bool(self.google_script_url and self.google_script_token)
 
 
 def load_settings() -> Settings:
@@ -19,7 +24,12 @@ def load_settings() -> Settings:
             "BOT_TOKEN не задан. Скопируйте .env.example в .env и укажите токен от @BotFather."
         )
     form_url = os.getenv("GOOGLE_FORM_URL", "").strip() or None
-    return Settings(bot_token=token, google_form_url=form_url)
+    return Settings(
+        bot_token=token,
+        google_form_url=form_url,
+        google_script_url=os.getenv("GOOGLE_SCRIPT_URL", "").strip(),
+        google_script_token=os.getenv("GOOGLE_SCRIPT_TOKEN", "").strip(),
+    )
 
 
 # Задержки переходов (секунды)

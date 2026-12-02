@@ -9,7 +9,7 @@ from content.lessons import LESSON_ORDER, LESSONS
 from handlers.progress import mark_studied
 from handlers.ui import card_path, reply_photo, reply_text
 from keyboards.main_menu import lesson_step_keyboard
-from states.user_states import LessonStates
+from states.user_states import IntroStates, LessonStates
 
 router = Router(name="lessons")
 
@@ -56,6 +56,8 @@ async def lesson_callback(callback: CallbackQuery, state: FSMContext) -> None:
         )
         return
 
+    if await state.get_state() == IntroStates.awaiting_email.state:
+        await state.set_state(None)
     await state.set_state(LessonStates.in_lesson)
 
     meta = LESSONS[lesson_id]
